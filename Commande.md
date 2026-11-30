@@ -6,3 +6,6 @@
  ionic serve
 
  npm install firebase
+
+lancer apk 
+ npm run dev
