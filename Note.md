@@ -53,3 +53,21 @@ Table historique
 - idUser
 - date
 - idcadeau
+
+- Page :
+    - login / inscription
+    - Accueil :
+        - Bouton find gift
+        - affichage de categorie cadeau
+        - affichage de favoris
+        - acces a l historique
+    - Choix de destinataire : (formulaire 1)
+    - Choix de l'occasion : (formulaire 2)
+    - Choix du budget : (formulaire 3)
+    - Centre d'interet : (formulaire 4)
+    - Gift recommendation : (resultat)
+        - liste de tous les cadeaux
+    - page detail du cadeau 
+    - page historique 
+    - Page Random gift
+    
