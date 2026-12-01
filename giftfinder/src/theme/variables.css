@@ -1,2 +1,26 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+:root {
+  --ion-font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  --ion-color-primary: #C2185B;
+  --ion-color-primary-rgb: 194, 24, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #AB154F;
+  --ion-color-primary-tint: #C82F6B;
+  --ion-background-color: #F5F3FB;
+  --ion-text-color: #1B1F3B;
+  --gold: #F5B83D;
+  --soft: #FBE4EE;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #F06292;
+    --ion-background-color: #14152A;
+    --ion-text-color: #F1EFFA;
+    --soft: #3A2040;
+  }
+}
+h1 { font-size: 30px; line-height: 1.1; font-weight: 800; margin: 0 0 6px; }
+h2 { font-size: 18px; font-weight: 600; margin: 26px 0 12px; }
+.sub { color: var(--ion-color-medium); margin: 0 0 20px; }
+.hs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.empty { color: var(--ion-color-medium); padding: 14px; border: 1.5px dashed var(--ion-color-step-200, #ccc); border-radius: 14px; }
+.star { color: var(--gold); }

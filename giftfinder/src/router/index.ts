@@ -1,23 +1,26 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import type { RouteRecordRaw } from 'vue-router';
+import { RouteRecordRaw } from 'vue-router';
+import TabsPage from '@/views/TabsPage.vue';
 
-import HomePage from '../views/HomePage.vue';
-
-const routes: RouteRecordRaw[] = [
+const routes: Array<RouteRecordRaw> = [
+  { path: '/', redirect: '/login' },
+  { path: '/login', component: () => import('@/views/LoginPage.vue') },
   {
-    path: '/',
-    redirect: '/home',
+    path: '/tabs/',
+    component: TabsPage,
+    children: [
+      { path: '', redirect: '/tabs/home' },
+      { path: 'home', component: () => import('@/views/HomePage.vue') },
+      { path: 'random', component: () => import('@/views/RandomPage.vue') },
+      { path: 'history', component: () => import('@/views/HistoryPage.vue') },
+    ],
   },
-  {
-    path: '/home',
-    name: 'Home',
-    component: HomePage,
-  },
+  { path: '/who', component: () => import('@/views/WhoPage.vue') },
+  { path: '/occasion', component: () => import('@/views/OccasionPage.vue') },
+  { path: '/budget', component: () => import('@/views/BudgetPage.vue') },
+  { path: '/interests', component: () => import('@/views/InterestsPage.vue') },
+  { path: '/results', component: () => import('@/views/ResultsPage.vue') },
+  { path: '/gift/:id', component: () => import('@/views/GiftDetailPage.vue') },
 ];
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
-});
-
-export default router;
+export default createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
