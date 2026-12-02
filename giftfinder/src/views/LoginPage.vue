@@ -27,6 +27,8 @@
       <ion-button expand="block" size="large" fill="outline" color="dark" @click="google">
         <ion-icon slot="start" :icon="logoGoogle" /> Continuer avec Google
       </ion-button>
+
+      <ion-text v-if="error" color="danger"><p>{{ error }}</p></ion-text>
     </ion-content>
   </ion-page>
 </template>
@@ -34,19 +36,59 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput, IonInputPasswordToggle, IonButton, IonIcon } from '@ionic/vue';
+import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput, IonInputPasswordToggle, IonButton, IonIcon, IonText } from '@ionic/vue';
 import { logoGoogle } from 'ionicons/icons';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from 'firebase/auth';
+import { auth, googleProvider } from '@/firebase';
+import { createUserDocument, seedGiftCollections } from '@/services/firestore';
 
 const router = useRouter();
 const mode = ref<'in' | 'up'>('in');
 const name = ref('');
 const email = ref('');
 const password = ref('');
+const error = ref('');
 
-// TODO Firebase : signInWithEmailAndPassword / createUserWithEmailAndPassword (auth, email, password)
-const submit = () => router.replace('/tabs/home');
-// TODO Firebase : signInWithPopup(auth, googleProvider)
-const google = () => router.replace('/tabs/home');
+const submit = async () => {
+  error.value = '';
+  if (!email.value || !password.value || (mode.value === 'up' && !name.value.trim())) {
+    error.value = 'Veuillez remplir tous les champs.';
+    return;
+  }
+
+  try {
+    if (mode.value === 'up') {
+      const credential = await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
+      await updateProfile(credential.user, { displayName: name.value.trim() });
+      await createUserDocument(credential.user, name.value.trim());
+      await seedGiftCollections();
+    } else {
+      const credential = await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+      await createUserDocument(credential.user);
+    }
+    await seedGiftCollections();
+    await router.replace('/tabs/home');
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Impossible de vous connecter.';
+  }
+};
+
+const google = async () => {
+  error.value = '';
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    await createUserDocument(credential.user);
+    await seedGiftCollections();
+    await router.replace('/tabs/home');
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Impossible de se connecter avec Google.';
+  }
+};
 </script>
 
 <style scoped>

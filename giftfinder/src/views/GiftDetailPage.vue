@@ -30,12 +30,15 @@
 
       <h2>Votre note</h2>
       <div class="rate">
-        <ion-icon v-for="n in 5" :key="n" :icon="n <= (ratings[gift.id] || 0) ? star : starOutline" class="star" @click="ratings[gift.id] = n" />
+        <ion-icon v-for="n in 5" :key="n" :icon="n <= (ratings[gift.id] || 0) ? star : starOutline" class="star" @click="rate(n)" />
       </div>
 
       <h2>Commentaires</h2>
-      <div v-for="(c, i) in gift.comments" :key="i" class="cm">{{ c }}</div>
-      <div v-if="!gift.comments.length" class="empty">Soyez le premier à donner votre avis.</div>
+      <div v-for="comment in comments" :key="comment.id || comment.text" class="cm">
+        <b>{{ comment.userName }}</b>
+        <p>{{ comment.text }}</p>
+      </div>
+      <div v-if="!comments.length" class="empty">Soyez le premier à donner votre avis.</div>
 
       <div class="row">
         <ion-input v-model="draft" fill="outline" placeholder="Écrire un commentaire" />
@@ -46,12 +49,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonContent, IonInput } from '@ionic/vue';
 import { heart, heartOutline, star, starOutline } from 'ionicons/icons';
 import { GIFTS, fmt, stars } from '@/data/gifts';
 import { favs, ratings, toggleFav } from '@/stores/search';
+import { addComment, getComments, getGiftRating, setGiftRating } from '@/services/firestore';
 
 const route = useRoute();
 const gift = computed(() => GIFTS[Number(route.params.id)]);
@@ -60,9 +64,28 @@ const bg = computed(() => ({ background: `linear-gradient(145deg, ${gift.value.c
 const angle = ref(0);
 const draft = ref('');
 
-// TODO Firebase : enregistrer dans Firestore (collection "comments")
-const send = () => {
-  if (draft.value.trim()) { gift.value.comments.push(draft.value.trim()); draft.value = ''; }
+const comments = ref<{ id?: string; text: string; userName: string }[]>([]);
+
+const loadGiftData = async () => {
+  if (!gift.value) return;
+  comments.value = await getComments(gift.value.id);
+  ratings[gift.value.id] = await getGiftRating(gift.value.id);
+};
+
+watch(() => route.params.id, loadGiftData);
+onMounted(loadGiftData);
+
+const rate = (value: number) => {
+  ratings[gift.value.id] = value;
+  void setGiftRating(gift.value.id, value);
+};
+
+const send = async () => {
+  const text = draft.value.trim();
+  if (!text) return;
+  await addComment(gift.value.id, text);
+  draft.value = '';
+  await loadGiftData();
 };
 </script>
 
