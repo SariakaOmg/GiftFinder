@@ -19,6 +19,7 @@ import { ref } from 'vue';
 import { IonPage, IonContent, IonButton } from '@ionic/vue';
 import GiftCard from '@/components/GiftCard.vue';
 import { GIFTS, Gift } from '@/data/gifts';
+import { addHistory } from '@/services/firestore';
 
 const face = ref('🎲');
 const picked = ref<Gift | null>(null);
@@ -34,6 +35,7 @@ const roll = () => {
       clearInterval(iv);
       picked.value = rand();
       face.value = picked.value.emoji;
+      void addHistory('Cadeau aléatoire', 1, { type: 'random', giftId: picked.value.id });
       rolling.value = false;
     }
   }, 90);

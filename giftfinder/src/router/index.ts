@@ -21,6 +21,16 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/interests', component: () => import('@/views/InterestsPage.vue') },
   { path: '/results', component: () => import('@/views/ResultsPage.vue') },
   { path: '/gift/:id', component: () => import('@/views/GiftDetailPage.vue') },
+  { path: '/favorites', component: () => import('@/views/FavoritesPage.vue') },
 ];
 
-export default createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
+const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
+
+router.beforeEach(async (to) => {
+  if (to.path === '/login') return true;
+  const { auth } = await import('@/firebase');
+  if (!auth.currentUser) return '/login';
+  return true;
+});
+
+export default router;

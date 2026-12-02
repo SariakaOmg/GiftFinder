@@ -12,4 +12,9 @@ import '@ionic/vue/css/palettes/dark.system.css';
 import './theme/variables.css';
 
 const app = createApp(App).use(IonicVue).use(router);
+
+if (localStorage.getItem('giftfinder-theme') === 'dark') {
+  document.body.classList.add('dark');
+}
+
 router.isReady().then(() => app.mount('#app'));

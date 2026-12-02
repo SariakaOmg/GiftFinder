@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput, IonInputPasswordToggle, IonButton, IonIcon, IonText } from '@ionic/vue';
+import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput, IonInputPasswordToggle, IonButton, IonIcon, IonText, alertController } from '@ionic/vue';
 import { logoGoogle } from 'ionicons/icons';
 import {
   createUserWithEmailAndPassword,
@@ -82,7 +82,18 @@ const google = async () => {
   error.value = '';
   try {
     const credential = await signInWithPopup(auth, googleProvider);
-    await createUserDocument(credential.user);
+    let googleName = credential.user.displayName || '';
+    const alert = await alertController.create({
+      header: 'Votre nom',
+      message: 'Confirmez ou saisissez le nom affiché dans votre profil.',
+      inputs: [{ name: 'name', type: 'text', value: googleName, placeholder: 'Votre nom' }],
+      buttons: [{ text: 'Annuler', role: 'cancel' }, { text: 'Continuer', handler: (data) => { googleName = String(data.name || '').trim(); } }],
+    });
+    await alert.present();
+    await alert.onDidDismiss();
+    if (!googleName) googleName = 'Utilisateur';
+    await updateProfile(credential.user, { displayName: googleName });
+    await createUserDocument(credential.user, googleName);
     await seedGiftCollections();
     await router.replace('/tabs/home');
   } catch (e) {
