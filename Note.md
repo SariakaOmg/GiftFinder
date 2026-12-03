@@ -71,3 +71,9 @@ Table historique
     - page historique 
     - Page Random gift
     
+pkill -f "node .*vite"
+npm run dev
+
+pkill -f "node .*vite"
+cd /home/sariaka/s5-10nov26/GiftFinder/GiftFinder/giftfinder
+npm run dev

@@ -65,13 +65,21 @@ const submit = async () => {
     if (mode.value === 'up') {
       const credential = await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
       await updateProfile(credential.user, { displayName: name.value.trim() });
-      await createUserDocument(credential.user, name.value.trim());
-      await seedGiftCollections();
+      void createUserDocument(credential.user, name.value.trim()).catch((firestoreError) => {
+        console.warn('Utilisateur créé, mais Firestore est indisponible :', firestoreError);
+      });
+      void seedGiftCollections().catch((firestoreError) => {
+        console.warn('Utilisateur créé, mais les cadeaux Firestore sont indisponibles :', firestoreError);
+      });
     } else {
       const credential = await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-      await createUserDocument(credential.user);
+      void createUserDocument(credential.user).catch((firestoreError) => {
+        console.warn('Connexion réussie, mais Firestore est indisponible :', firestoreError);
+      });
+      void seedGiftCollections().catch((firestoreError) => {
+        console.warn('Connexion réussie, mais les cadeaux Firestore sont indisponibles :', firestoreError);
+      });
     }
-    await seedGiftCollections();
     await router.replace('/tabs/home');
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Impossible de vous connecter.';
@@ -93,8 +101,12 @@ const google = async () => {
     await alert.onDidDismiss();
     if (!googleName) googleName = 'Utilisateur';
     await updateProfile(credential.user, { displayName: googleName });
-    await createUserDocument(credential.user, googleName);
-    await seedGiftCollections();
+    void createUserDocument(credential.user, googleName).catch((firestoreError) => {
+      console.warn('Connexion Google réussie, mais Firestore est indisponible :', firestoreError);
+    });
+    void seedGiftCollections().catch((firestoreError) => {
+      console.warn('Connexion Google réussie, mais les cadeaux Firestore sont indisponibles :', firestoreError);
+    });
     await router.replace('/tabs/home');
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Impossible de se connecter avec Google.';

@@ -1,9 +1,11 @@
 <template>
   <div class="gc" :class="{ mini }" @click="router.push(`/gift/${gift.id}`)">
-    <div class="th" :style="{ background: `linear-gradient(145deg, ${gift.color}33, ${gift.color}99)` }">{{ gift.emoji }}</div>
+    <div class="th" :style="gift.photo ? { backgroundImage: `url(${gift.photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: `linear-gradient(145deg, ${gift.color}33, ${gift.color}99)` }">
+      <span v-if="!gift.photo">{{ gift.emoji }}</span>
+    </div>
     <div class="info">
       <b>{{ gift.name }}</b>
-      <div class="star">{{ stars(gift.rating) }}</div>
+      <div class="star">{{ stars(averageRating) }}</div>
       <ion-badge v-if="match" color="primary">{{ match }}% de correspondance</ion-badge>
     </div>
     <span class="price">{{ fmt(gift.price) }}</span>
@@ -14,9 +16,21 @@
 import { IonBadge } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { Gift, fmt, stars } from '@/data/gifts';
+import { ref, onMounted } from 'vue';
+import { getGiftAverageRating } from '@/services/firestore';
 
-defineProps<{ gift: Gift; match?: number; mini?: boolean }>();
+const props = defineProps<{ gift: Gift; match?: number; mini?: boolean }>();
 const router = useRouter();
+const averageRating = ref(props.gift.rating);
+
+onMounted(async () => {
+  try {
+    const result = await getGiftAverageRating(props.gift.id);
+    if (result.count) averageRating.value = result.average;
+  } catch {
+    averageRating.value = props.gift.rating;
+  }
+});
 </script>
 
 <style scoped>

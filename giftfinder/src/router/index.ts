@@ -29,7 +29,15 @@ const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL
 router.beforeEach(async (to) => {
   if (to.path === '/login') return true;
   const { auth } = await import('@/firebase');
-  if (!auth.currentUser) return '/login';
+  const { onAuthStateChanged } = await import('firebase/auth');
+  const user = await new Promise((resolve) => {
+    let unsubscribe = () => {};
+    unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      unsubscribe();
+      resolve(currentUser);
+    });
+  });
+  if (!user) return '/login';
   return true;
 });
 
