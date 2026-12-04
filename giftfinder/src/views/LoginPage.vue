@@ -42,8 +42,12 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   updateProfile,
 } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import { t } from '@/i18n';
 import { auth, googleProvider } from '@/firebase';
 import { createUserDocument, seedGiftCollections } from '@/services/firestore';
 
@@ -53,6 +57,18 @@ const name = ref('');
 const email = ref('');
 const password = ref('');
 const error = ref('');
+
+const firebaseErrorMessage = (e: unknown) => {
+  const code = e instanceof Error && 'code' in e ? String((e as Error & { code: string }).code) : '';
+  if (code.includes('network-request-failed')) return t('networkError');
+  if (code.includes('email-already-in-use')) return 'Cette adresse email est déjà utilisée.';
+  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('invalid-login')) return 'Email ou mot de passe incorrect.';
+  if (code.includes('weak-password')) return 'Le mot de passe doit contenir au moins 6 caractères.';
+  if (code.includes('invalid-email')) return 'Adresse email invalide.';
+  if (code.includes('popup-blocked') || code.includes('popup-closed')) return 'La fenêtre Google a été fermée. Réessayez.';
+  if (code.includes('unauthorized-domain')) return 'Ce domaine n’est pas autorisé dans Firebase.';
+  return t('loginError');
+};
 
 const submit = async () => {
   error.value = '';
@@ -82,36 +98,42 @@ const submit = async () => {
     }
     await router.replace('/tabs/home');
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Impossible de vous connecter.';
+    error.value = firebaseErrorMessage(e);
   }
+};
+
+const finishGoogleLogin = async (credential: Awaited<ReturnType<typeof signInWithPopup>>) => {
+  let googleName = credential.user.displayName || '';
+  if (!googleName) googleName = 'Utilisateur';
+  await updateProfile(credential.user, { displayName: googleName });
+  void createUserDocument(credential.user, googleName).catch((firestoreError) => {
+    console.warn('Connexion Google réussie, mais Firestore est indisponible :', firestoreError);
+  });
+  void seedGiftCollections().catch((firestoreError) => {
+    console.warn('Connexion Google réussie, mais les cadeaux Firestore sont indisponibles :', firestoreError);
+  });
+  await router.replace('/tabs/home');
 };
 
 const google = async () => {
   error.value = '';
   try {
+    if (Capacitor.isNativePlatform()) {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
     const credential = await signInWithPopup(auth, googleProvider);
-    let googleName = credential.user.displayName || '';
-    const alert = await alertController.create({
-      header: 'Votre nom',
-      message: 'Confirmez ou saisissez le nom affiché dans votre profil.',
-      inputs: [{ name: 'name', type: 'text', value: googleName, placeholder: 'Votre nom' }],
-      buttons: [{ text: 'Annuler', role: 'cancel' }, { text: 'Continuer', handler: (data) => { googleName = String(data.name || '').trim(); } }],
-    });
-    await alert.present();
-    await alert.onDidDismiss();
-    if (!googleName) googleName = 'Utilisateur';
-    await updateProfile(credential.user, { displayName: googleName });
-    void createUserDocument(credential.user, googleName).catch((firestoreError) => {
-      console.warn('Connexion Google réussie, mais Firestore est indisponible :', firestoreError);
-    });
-    void seedGiftCollections().catch((firestoreError) => {
-      console.warn('Connexion Google réussie, mais les cadeaux Firestore sont indisponibles :', firestoreError);
-    });
-    await router.replace('/tabs/home');
+    await finishGoogleLogin(credential);
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Impossible de se connecter avec Google.';
+    error.value = firebaseErrorMessage(e);
   }
 };
+
+void getRedirectResult(auth).then((credential) => {
+  if (credential) void finishGoogleLogin(credential);
+}).catch((e) => {
+  error.value = firebaseErrorMessage(e);
+});
 </script>
 
 <style scoped>

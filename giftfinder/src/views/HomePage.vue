@@ -7,12 +7,12 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <p class="sub" style="margin-bottom: 2px">Bonjour {{ displayName }} 👋</p>
-      <h1>Que souhaitez-vous offrir&nbsp;?</h1>
+      <p class="sub" style="margin-bottom: 2px">{{ greeting }} {{ displayName }} 👋</p>
+      <h1>{{ labels.welcome }}</h1>
 
-      <ion-button expand="block" size="large" class="find" @click="start"><ion-icon slot="start" :icon="search" /> Trouver un cadeau</ion-button>
+      <ion-button expand="block" size="large" class="find" @click="start"><ion-icon slot="start" :icon="search" /> {{ labels.findGift }}</ion-button>
 
-      <h2>Catégories</h2>
+      <h2>{{ labels.categories }}</h2>
       <div class="hs">
         <div v-for="c in CATEGORIES" :key="c[1]" class="cat" :class="{ active: category === c[1] }" @click="category = category === c[1] ? '' : c[1]"><b>{{ c[0] }}</b>{{ c[1] }}</div>
       </div>
@@ -45,14 +45,22 @@ import { useRouter } from 'vue-router';
 import GiftCard from '@/components/GiftCard.vue';
 import { GIFTS, CATEGORIES } from '@/data/gifts';
 import { favs, history, resetSearch } from '@/stores/search';
+import { getLanguage, messages, type Language } from '@/i18n';
 
 const router = useRouter();
 const displayName = ref('Utilisateur');
 const category = ref('');
 const filteredGifts = computed(() => category.value ? GIFTS.filter((gift) => gift.category === category.value) : GIFTS);
+const language = ref<Language>(getLanguage());
+const labels = computed(() => messages[language.value]);
+const greeting = computed(() => language.value === 'mg' ? 'Tongasoa' : language.value === 'en' ? 'Hello' : 'Bonjour');
 
 onAuthStateChanged(auth, (user) => { displayName.value = user?.displayName || 'Utilisateur'; });
 const start = () => { resetSearch(); router.push('/who'); };
+
+window.addEventListener('giftfinder-language-change', (event) => {
+  language.value = (event as CustomEvent<Language>).detail;
+});
 </script>
 
 <style scoped>

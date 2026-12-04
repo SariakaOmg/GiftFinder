@@ -18,6 +18,18 @@
     --soft: #3A2040;
   }
 }
+:root body.dark,
+body.dark {
+  --ion-background-color: #14152A;
+  --ion-text-color: #F1EFFA;
+  --ion-card-background: #24263D;
+  --ion-item-background: #24263D;
+  --ion-toolbar-background: #14152A;
+  --ion-tab-bar-background: #14152A;
+  --ion-color-primary: #F06292;
+  --soft: #3A2040;
+  color-scheme: dark;
+}
 h1 { font-size: 30px; line-height: 1.1; font-weight: 800; margin: 0 0 6px; }
 h2 { font-size: 18px; font-weight: 600; margin: 26px 0 12px; }
 .sub { color: var(--ion-color-medium); margin: 0 0 20px; }

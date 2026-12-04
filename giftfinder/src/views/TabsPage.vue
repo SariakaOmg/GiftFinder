@@ -41,22 +41,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonApp, IonMenu, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonAvatar, IonIcon, IonLabel, IonSelect, IonSelectOption, IonToggle, IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, alertController } from '@ionic/vue';
 import { personCircle, time, heart, language as languageIcon, moon, settings, logOut, home, dice } from 'ionicons/icons';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { auth } from '@/firebase';
+import { getLanguage, setLanguage } from '@/i18n';
 
 const router = useRouter();
 const displayName = ref('Utilisateur');
 const email = ref('');
-const language = ref('fr');
+const language = ref(getLanguage());
 const darkMode = ref(document.body.classList.contains('dark'));
 
 onAuthStateChanged(auth, (user) => {
   displayName.value = user?.displayName || 'Utilisateur';
   email.value = user?.email || '';
+});
+
+watch(language, (newLanguage) => {
+  setLanguage(newLanguage);
 });
 
 const toggleTheme = (event: CustomEvent) => {
