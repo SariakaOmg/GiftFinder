@@ -2,18 +2,18 @@
   <ion-page>
     <ion-content class="ion-padding">
       <div class="logo">🎁</div>
-      <h1>Trouvez le cadeau parfait</h1>
-      <p class="sub">Connectez-vous pour enregistrer vos favoris et votre historique.</p>
+      <h1>{{ t('perfectGift') }}</h1>
+      <p class="sub">{{ t('loginSubtitle') }}</p>
 
       <ion-segment v-model="mode">
-        <ion-segment-button value="in"><ion-label>Connexion</ion-label></ion-segment-button>
-        <ion-segment-button value="up"><ion-label>Inscription</ion-label></ion-segment-button>
+        <ion-segment-button value="in"><ion-label>{{ t('login') }}</ion-label></ion-segment-button>
+        <ion-segment-button value="up"><ion-label>{{ t('signup') }}</ion-label></ion-segment-button>
       </ion-segment>
 
       <div class="form">
-        <ion-input v-if="mode === 'up'" v-model="name" label="Nom" label-placement="floating" fill="outline" autocomplete="name" />
-        <ion-input v-model="email" type="email" label="Email" label-placement="floating" fill="outline" autocomplete="email" />
-        <ion-input v-model="password" type="password" label="Mot de passe" label-placement="floating" fill="outline">
+        <ion-input v-if="mode === 'up'" v-model="name" :label="t('name')" label-placement="floating" fill="outline" autocomplete="name" />
+        <ion-input v-model="email" type="email" :label="t('email')" label-placement="floating" fill="outline" autocomplete="email" />
+        <ion-input v-model="password" type="password" :label="t('password')" label-placement="floating" fill="outline">
           <ion-input-password-toggle slot="end" />
         </ion-input>
       </div>

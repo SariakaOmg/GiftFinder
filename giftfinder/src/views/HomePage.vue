@@ -17,16 +17,16 @@
         <div v-for="c in CATEGORIES" :key="c[1]" class="cat" :class="{ active: category === c[1] }" @click="category = category === c[1] ? '' : c[1]"><b>{{ c[0] }}</b>{{ c[1] }}</div>
       </div>
 
-      <h2>{{ category ? `Cadeaux — ${category}` : 'Tous les cadeaux' }}</h2>
+      <h2>{{ category ? `${labels.gifts} — ${category}` : labels.allGifts }}</h2>
       <GiftCard v-for="gift in filteredGifts" :key="gift.id" :gift="gift" />
 
-      <h2>Mes favoris</h2>
+      <h2>{{ labels.favorites }}</h2>
       <div class="hs" v-if="favs.length">
         <GiftCard v-for="i in favs" :key="i" :gift="GIFTS[i]" mini />
       </div>
       <div v-else class="empty">Touchez ♥ sur un cadeau pour le retrouver ici.</div>
 
-      <h2>Historique</h2>
+      <h2>{{ labels.history }}</h2>
       <ion-list inset v-if="history.length">
         <ion-item v-for="(h, i) in history.slice(0, 2)" :key="i"><ion-label>{{ h.q }}<p>{{ h.n }} cadeaux proposés</p></ion-label></ion-item>
       </ion-list>
